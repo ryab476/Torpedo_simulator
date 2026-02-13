@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ТАКТИЧЕСКИЙ СИМУЛЯТОР ПЛ — ДОКУМЕНТАЦИЯ + UML</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #0a4d8c;
+        }
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid #0a4d8c;
+            padding-bottom: 10px;
+        }
+        .module {
+            background: white;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .class, .function {
+            background: #f0f8ff;
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #0a4d8c;
+        }
+        code {
+            background: #eee;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, monospace;
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .uml {
+            background: #2d2d2d;
+            color: #a9b7c6;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .note {
+            background: #fff8e1;
+            padding: 10px;
+            border-left: 4/p;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+<h1>ТАКТИЧЕСКИЙ СИМУЛЯТОР ПЛ</h1>
+<p><em>Документация с UML-диаграммами</em></p>
+
+<div class="module">
+    <h2>UML Диаграмма классов</h2>
+    <div class="uml">
++---------------------+
+|      Target         |
++---------------------+
+| - bearing: float    |
+| - distance: float   |
+| - course: float     |
+| - speed: float      |
+| - target_type: str  |
+| - id: int           |
+| - is_submerged: bool|
++---------------------+
+| + get_position(): Tuple[float, float] |
+| + update(dt: float)                 |
++---------------------+
+
++---------------------+
+|      Torpedo        |
++---------------------+
+| - bearing: float    |
+| - x: float          |
+| - y: float          |
+| - speed: float      |
+| - target_id: Optional[int] |
+| - target_type: str  |
+| - phase: int        |
+| - entry_point: Optional[Tuple] |
+| - approach_point: Optional[Tuple] |
+| - kiel_bearing: float |
+| - target_entry_x: float |
+| - target_entry_y: float |
++---------------------+
+| + calculate_trajectory(target: Target) |
+| + update(dt: float, targets: list)    |
++---------------------+
+
++---------------------+
+|      main.py        |
++---------------------+
+| - targets: List[Target] |
+| - torpedoes: List[Torpedo] |
+| - generate_target() → Target |
++---------------------+
+    </div>
+</div>
+
+<div class="module">
+    <h2>UML Диаграмма последовательности (пуск торпеды)</h2>
+    <div class="uml">
+Пользователь      main.py         Torpedo         Target
+    |               |               |               |
+    |---SPACE------>|               |               |
+    |               | create Torpedo|               |
+    |               |-------------->|               |
+    |               | call calculate_trajectory()     |
+    |               |------------------------------>|
+    |               |<------------------------------|
+    |               | add to torpedoes              |
+    |               |                               |
+    |               | each frame:                   |
+    |               | call torpedo.update()         |
+    |               |------------------------------>|
+    |               |<------------------------------|
+    |               | render                        |
+    </div>
+</div>
+
+<div class="module">
+    <h2>models.py</h2>
+    <p>Модуль содержит основные игровые сущности.</p>
+
+    <div class="class">
+        <h3>Класс <code>Target</code></h3>
+        <p>Представляет цель на тактическом планшете.</p>
+        <h4>Атрибуты:</h4>
+        <ul>
+            <li><code>bearing</code>: пеленг от ПЛ (0° = север)</li>
+            <li><code>distance</code>: дистанция в кабельтовых</li>
+            <li><code>course</code>: курс цели (0° = север)</li>
+            <li><code>speed</code>: скорость в узлах</li>
+            <li><code>target_type</code>: тип цели</li>
+            <li><code>is_submerged</code>: флаг подводной лодки</li>
+        </ul>
+        <h4>Методы:</h4>
+        <ul>
+            <li><code>get_position()</code>: возвращает (x, y) в кбт</li>
+            <li><code>update(dt)</code>: обновляет позицию за время dt</li>
+        </ul>
+    </div>
+
+    <div class="class">
+        <h3>Класс <code>Torpedo</code></h3>
+        <p>Торпеда с трёхфазной тактикой.</p>
+        <h4>Фазы движения:</h4>
+        <ol>
+            <li><strong>Подход</strong>: к точке подхода (70% пути, +15°)</li>
+            <li><strong>Вход</strong>: к точке входа за кормой</li>
+            <li><strong>Кильватер</strong>: движение вдоль струи (курс + 180°)</li>
+        </ol>
+        <h4>Методы:</h4>
+        <ul>
+            <li><code>calculate_trajectory()</code>: строит тактику</li>
+            <li><code>update()</code>: управляет полётом по фазам</li>
+        </ul>
+    </div>
+</div>
+
+<div class="module">
+    <h2>graphics.py</h2>
+    <p>Визуализация игровых объектов.</p>
+    <ul>
+        <li><code>draw_chart()</code>: фоновый планшет</li>
+        <li><code>draw_target()</code>: рисует корабль с поворотом по курсу</li>
+        <li><code>draw_tactical_solution()</code>: показывает траекторию</li>
+    </ul>
+</div>
+
+<div class="module">
+    <h2>main.py</h2>
+    <p>Основной игровой цикл.</p>
+    <div class="function">
+        <p><code>generate_target()</code></p>
+        <p>Генерирует цель на периметре (120–200 кбт) с курсом на ПЛ ±30°.</p>
+    </div>
+</div>
+
+<div class="module">
+    <h2>Система координат</h2>
+    <ul>
+        <li><strong>Экран</strong>: X=восток, Y=юг (pygame)</li>
+        <li><strong>Морская</strong>: 0° = север</li>
+        <li><strong>Преобразование</strong>: <code>rad = math.radians(bearing - 90)</code></li>
+    </ul>
+</div>
+
+</body>
+</html>

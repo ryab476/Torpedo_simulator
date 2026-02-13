@@ -1,0 +1,41 @@
+# config.py
+import pygame
+
+SCREEN_SIZE = 800
+CENTER = (SCREEN_SIZE // 2, SCREEN_SIZE // 2)
+MAX_DISTANCE_KBT = 200
+SCALE = SCREEN_SIZE / 2 / MAX_DISTANCE_KBT
+
+TORPEDO_SPEED = 20
+TARGET_SPEED_FACTOR = 5
+SPAWN_INTERVAL = 3.0
+SONAR_INTERVAL = 1.2
+
+# Цвета
+COLOR_BACKGROUND = (144, 238, 144)
+COLOR_LINES = (0, 0, 0)
+COLOR_PL = (0, 0, 139)
+COLOR_SURFACE_SHIP = (139, 69, 19)
+COLOR_SUBMARINE = (70, 70, 70)
+COLOR_TORPEDO_PHASE0 = (255, 100, 100)
+COLOR_TORPEDO_PHASE2 = (0, 191, 255)
+COLOR_LEAD_LINE = (255, 0, 0)
+COLOR_KIELWATER_LINE = (0, 100, 200)
+COLOR_HIT = (255, 215, 0)
+COLOR_TEXT = (0, 0, 0)
+COLOR_MENU_BG = (0, 30, 0, 220)
+COLOR_MENU_TEXT = (255, 255, 255)
+COLOR_PAUSE_BG = (0, 0, 0, 180)
+
+# Шрифты
+pygame.font.init()
+FONT_SMALL = pygame.font.SysFont('Arial', 14)
+FONT_MEDIUM = pygame.font.SysFont('Arial', 18, bold=True)
+FONT_LARGE = pygame.font.SysFont('Arial', 24, bold=True)
+FONT_HUGE = pygame.font.SysFont('Arial', 48, bold=True)
+
+SCREEN_SIZE = 800
+CENTER = (SCREEN_SIZE // 2, SCREEN_SIZE // 2)
+MAX_DISTANCE_KBT = 250  # ← изменено
+SCALE = SCREEN_SIZE / 2 / MAX_DISTANCE_KBT  # ≈ 1.6 пикселя/кбт
+SPAWN_INTERVAL = 1.0  # Первая цель через 5 секунд
